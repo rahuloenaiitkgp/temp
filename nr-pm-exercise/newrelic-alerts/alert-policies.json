@@ -1,0 +1,289 @@
+{
+  "alert_policies": [
+    {
+      "name": "NR PM Exercise - Application Performance",
+      "description": "Alert policy for application performance metrics",
+      "incident_preference": "PER_POLICY",
+      "conditions": [
+        {
+          "type": "static",
+          "name": "High Response Time",
+          "enabled": true,
+          "runbook_url": "https://docs.example.com/runbooks/high-response-time",
+          "terms": [
+            {
+              "duration": "5",
+              "operator": "above",
+              "priority": "critical",
+              "threshold": "2000",
+              "time_function": "all"
+            }
+          ],
+          "value_function": "single_value",
+          "nrql": {
+            "query": "SELECT percentile(duration, 95) FROM Transaction WHERE appName = 'NR-PM-Exercise'"
+          }
+        },
+        {
+          "type": "static",
+          "name": "High Error Rate",
+          "enabled": true,
+          "runbook_url": "https://docs.example.com/runbooks/high-error-rate",
+          "terms": [
+            {
+              "duration": "2",
+              "operator": "above",
+              "priority": "critical",
+              "threshold": "5",
+              "time_function": "all"
+            }
+          ],
+          "value_function": "single_value",
+          "nrql": {
+            "query": "SELECT percentage(count(*), WHERE error IS true) FROM Transaction WHERE appName = 'NR-PM-Exercise'"
+          }
+        },
+        {
+          "type": "static",
+          "name": "Low Throughput",
+          "enabled": true,
+          "runbook_url": "https://docs.example.com/runbooks/low-throughput",
+          "terms": [
+            {
+              "duration": "5",
+              "operator": "below",
+              "priority": "warning",
+              "threshold": "10",
+              "time_function": "all"
+            }
+          ],
+          "value_function": "single_value",
+          "nrql": {
+            "query": "SELECT rate(count(*), 1 minute) FROM Transaction WHERE appName = 'NR-PM-Exercise'"
+          }
+        }
+      ],
+      "channels": []
+    },
+    {
+      "name": "NR PM Exercise - Infrastructure Health",
+      "description": "Alert policy for infrastructure health metrics",
+      "incident_preference": "PER_POLICY",
+      "conditions": [
+        {
+          "type": "static",
+          "name": "High CPU Usage",
+          "enabled": true,
+          "runbook_url": "https://docs.example.com/runbooks/high-cpu-usage",
+          "terms": [
+            {
+              "duration": "5",
+              "operator": "above",
+              "priority": "critical",
+              "threshold": "80",
+              "time_function": "all"
+            }
+          ],
+          "value_function": "single_value",
+          "nrql": {
+            "query": "SELECT average(cpuPercent) FROM SystemSample WHERE hostname LIKE '%nr-pm-ec2%'"
+          }
+        },
+        {
+          "type": "static",
+          "name": "High Memory Usage",
+          "enabled": true,
+          "runbook_url": "https://docs.example.com/runbooks/high-memory-usage",
+          "terms": [
+            {
+              "duration": "5",
+              "operator": "above",
+              "priority": "critical",
+              "threshold": "90",
+              "time_function": "all"
+            }
+          ],
+          "value_function": "single_value",
+          "nrql": {
+            "query": "SELECT average(memoryUsedPercent) FROM SystemSample WHERE hostname LIKE '%nr-pm-ec2%'"
+          }
+        },
+        {
+          "type": "static",
+          "name": "Low Disk Space",
+          "enabled": true,
+          "runbook_url": "https://docs.example.com/runbooks/low-disk-space",
+          "terms": [
+            {
+              "duration": "5",
+              "operator": "above",
+              "priority": "warning",
+              "threshold": "85",
+              "time_function": "all"
+            }
+          ],
+          "value_function": "single_value",
+          "nrql": {
+            "query": "SELECT average(diskUsedPercent) FROM StorageSample WHERE hostname LIKE '%nr-pm-ec2%'"
+          }
+        }
+      ],
+      "channels": []
+    },
+    {
+      "name": "NR PM Exercise - Database Performance",
+      "description": "Alert policy for database performance metrics",
+      "incident_preference": "PER_POLICY",
+      "conditions": [
+        {
+          "type": "static",
+          "name": "High Database Connections",
+          "enabled": true,
+          "runbook_url": "https://docs.example.com/runbooks/high-db-connections",
+          "terms": [
+            {
+              "duration": "5",
+              "operator": "above",
+              "priority": "warning",
+              "threshold": "80",
+              "time_function": "all"
+            }
+          ],
+          "value_function": "single_value",
+          "nrql": {
+            "query": "SELECT average(numbackends) FROM PostgresqlSample WHERE dbName = 'nrpmexercise'"
+          }
+        },
+        {
+          "type": "static",
+          "name": "Slow Database Queries",
+          "enabled": true,
+          "runbook_url": "https://docs.example.com/runbooks/slow-db-queries",
+          "terms": [
+            {
+              "duration": "5",
+              "operator": "above",
+              "priority": "warning",
+              "threshold": "1000",
+              "time_function": "all"
+            }
+          ],
+          "value_function": "single_value",
+          "nrql": {
+            "query": "SELECT average(meanTime) FROM PostgresqlSample WHERE dbName = 'nrpmexercise' AND metricName = 'pg_stat_database'"
+          }
+        },
+        {
+          "type": "static",
+          "name": "RDS High CPU",
+          "enabled": true,
+          "runbook_url": "https://docs.example.com/runbooks/rds-high-cpu",
+          "terms": [
+            {
+              "duration": "5",
+              "operator": "above",
+              "priority": "critical",
+              "threshold": "80",
+              "time_function": "all"
+            }
+          ],
+          "value_function": "single_value",
+          "nrql": {
+            "query": "SELECT average(CPUUtilization) FROM AwsRdsSample WHERE dbInstanceIdentifier LIKE '%nr-pm-postgres%'"
+          }
+        }
+      ],
+      "channels": []
+    },
+    {
+      "name": "NR PM Exercise - AWS Services",
+      "description": "Alert policy for AWS services health",
+      "incident_preference": "PER_POLICY",
+      "conditions": [
+        {
+          "type": "static",
+          "name": "ALB High Response Time",
+          "enabled": true,
+          "runbook_url": "https://docs.example.com/runbooks/alb-high-response-time",
+          "terms": [
+            {
+              "duration": "5",
+              "operator": "above",
+              "priority": "warning",
+              "threshold": "1000",
+              "time_function": "all"
+            }
+          ],
+          "value_function": "single_value",
+          "nrql": {
+            "query": "SELECT average(TargetResponseTime) FROM AwsApplicationElbSample WHERE loadBalancerName LIKE '%nr-pm-alb%'"
+          }
+        },
+        {
+          "type": "static",
+          "name": "ALB Unhealthy Targets",
+          "enabled": true,
+          "runbook_url": "https://docs.example.com/runbooks/alb-unhealthy-targets",
+          "terms": [
+            {
+              "duration": "2",
+              "operator": "above",
+              "priority": "critical",
+              "threshold": "0",
+              "time_function": "all"
+            }
+          ],
+          "value_function": "single_value",
+          "nrql": {
+            "query": "SELECT average(UnHealthyHostCount) FROM AwsApplicationElbSample WHERE loadBalancerName LIKE '%nr-pm-alb%'"
+          }
+        },
+        {
+          "type": "static",
+          "name": "RDS Low Free Storage",
+          "enabled": true,
+          "runbook_url": "https://docs.example.com/runbooks/rds-low-storage",
+          "terms": [
+            {
+              "duration": "5",
+              "operator": "below",
+              "priority": "warning",
+              "threshold": "1000000000",
+              "time_function": "all"
+            }
+          ],
+          "value_function": "single_value",
+          "nrql": {
+            "query": "SELECT average(FreeStorageSpace) FROM AwsRdsSample WHERE dbInstanceIdentifier LIKE '%nr-pm-postgres%'"
+          }
+        }
+      ],
+      "channels": []
+    }
+  ],
+  "notification_channels": [
+    {
+      "name": "NR PM Exercise - Email",
+      "type": "email",
+      "configuration": {
+        "recipients": "team@example.com",
+        "include_json_attachment": true
+      }
+    },
+    {
+      "name": "NR PM Exercise - Slack",
+      "type": "slack",
+      "configuration": {
+        "channel": "#alerts",
+        "webhook_url": "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK"
+      }
+    },
+    {
+      "name": "NR PM Exercise - PagerDuty",
+      "type": "pagerduty",
+      "configuration": {
+        "service_key": "YOUR_PAGERDUTY_SERVICE_KEY"
+      }
+    }
+  ]
+}

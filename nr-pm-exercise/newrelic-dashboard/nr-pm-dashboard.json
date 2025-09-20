@@ -1,0 +1,590 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "NR PM Exercise - Golden Metrics Dashboard",
+    "description": "Comprehensive monitoring dashboard for New Relic PM Exercise application showing golden metrics from APM, Infrastructure, AWS services, and database",
+    "pages": [
+      {
+        "name": "Overview",
+        "widgets": [
+          {
+            "title": "Application Health Status",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 1,
+              "row": 1,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT average(apm.service.health) FROM NrpmexerciseApplicationSample WHERE appName = 'NR-PM-Exercise' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          },
+          {
+            "title": "Response Time (95th Percentile)",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 7,
+              "row": 1,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT percentile(duration, 95) FROM Transaction WHERE appName = 'NR-PM-Exercise' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "title": "Throughput (Requests per Minute)",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 1,
+              "row": 4,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT rate(count(*), 1 minute) FROM Transaction WHERE appName = 'NR-PM-Exercise' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "title": "Error Rate",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 7,
+              "row": 4,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT percentage(count(*), WHERE error IS true) FROM Transaction WHERE appName = 'NR-PM-Exercise' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0,
+                "max": 100
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Infrastructure",
+        "widgets": [
+          {
+            "title": "EC2 CPU Utilization",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 1,
+              "row": 1,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT average(cpuPercent) FROM SystemSample WHERE hostname LIKE '%nr-pm-ec2%' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0,
+                "max": 100
+              }
+            }
+          },
+          {
+            "title": "EC2 Memory Utilization",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 7,
+              "row": 1,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT average(memoryUsedPercent) FROM SystemSample WHERE hostname LIKE '%nr-pm-ec2%' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0,
+                "max": 100
+              }
+            }
+          },
+          {
+            "title": "Disk Usage",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 1,
+              "row": 4,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT average(diskUsedPercent) FROM StorageSample WHERE hostname LIKE '%nr-pm-ec2%' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0,
+                "max": 100
+              }
+            }
+          },
+          {
+            "title": "Network I/O",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 7,
+              "row": 4,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT average(receiveBytesPerSecond), average(transmitBytesPerSecond) FROM NetworkSample WHERE hostname LIKE '%nr-pm-ec2%' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Database",
+        "widgets": [
+          {
+            "title": "PostgreSQL Connections",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 1,
+              "row": 1,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT average(numbackends) FROM PostgresqlSample WHERE dbName = 'nrpmexercise' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "title": "PostgreSQL Query Performance",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 7,
+              "row": 1,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT average(meanTime) FROM PostgresqlSample WHERE dbName = 'nrpmexercise' AND metricName = 'pg_stat_database' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "title": "Database Size",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 1,
+              "row": 4,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT average(database_size_bytes) FROM PostgresqlSample WHERE dbName = 'nrpmexercise' AND metricName = 'custom.database_size' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "title": "Active Queries",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 7,
+              "row": 4,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT count(*) FROM PostgresqlSample WHERE dbName = 'nrpmexercise' AND metricName = 'pg_stat_activity' AND state = 'active' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "AWS Services",
+        "widgets": [
+          {
+            "title": "ALB Request Count",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 1,
+              "row": 1,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT sum(RequestCount) FROM AwsApplicationElbSample WHERE loadBalancerName LIKE '%nr-pm-alb%' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "title": "ALB Response Time",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 7,
+              "row": 1,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT average(TargetResponseTime) FROM AwsApplicationElbSample WHERE loadBalancerName LIKE '%nr-pm-alb%' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "title": "ALB Target Health",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 1,
+              "row": 4,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT average(HealthyHostCount), average(UnHealthyHostCount) FROM AwsApplicationElbSample WHERE loadBalancerName LIKE '%nr-pm-alb%' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "title": "RDS CPU Utilization",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 7,
+              "row": 4,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT average(CPUUtilization) FROM AwsRdsSample WHERE dbInstanceIdentifier LIKE '%nr-pm-postgres%' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0,
+                "max": 100
+              }
+            }
+          },
+          {
+            "title": "RDS Connections",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 1,
+              "row": 7,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT average(DatabaseConnections) FROM AwsRdsSample WHERE dbInstanceIdentifier LIKE '%nr-pm-postgres%' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "title": "RDS Free Storage Space",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 7,
+              "row": 7,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT average(FreeStorageSpace) FROM AwsRdsSample WHERE dbInstanceIdentifier LIKE '%nr-pm-postgres%' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Network & VPC",
+        "widgets": [
+          {
+            "title": "VPC Flow Logs - Inbound Traffic",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 1,
+              "row": 1,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT sum(bytes) FROM AwsVpcFlowLogSample WHERE vpcId = 'vpc-xxxxxxxx' AND action = 'ACCEPT' AND direction = 'ingress' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "title": "VPC Flow Logs - Outbound Traffic",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 7,
+              "row": 1,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT sum(bytes) FROM AwsVpcFlowLogSample WHERE vpcId = 'vpc-xxxxxxxx' AND action = 'ACCEPT' AND direction = 'egress' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "title": "Subnet Utilization",
+            "visualization": {
+              "id": "viz.line"
+            },
+            "layout": {
+              "column": 1,
+              "row": 4,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT average(ipAddressCount) FROM AwsVpcSample WHERE vpcId = 'vpc-xxxxxxxx' TIMESERIES"
+                }
+              ],
+              "yAxisLeft": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "title": "Security Group Rules",
+            "visualization": {
+              "id": "viz.table"
+            },
+            "layout": {
+              "column": 7,
+              "row": 4,
+              "width": 6,
+              "height": 3
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT securityGroupId, ruleType, portRange, source FROM AwsVpcSample WHERE vpcId = 'vpc-xxxxxxxx' LIMIT 20"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Alerts & Incidents",
+        "widgets": [
+          {
+            "title": "Active Alerts",
+            "visualization": {
+              "id": "viz.table"
+            },
+            "layout": {
+              "column": 1,
+              "row": 1,
+              "width": 12,
+              "height": 4
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT * FROM Alert WHERE state = 'active' AND policyName LIKE '%NR-PM-Exercise%' ORDER BY createdAt DESC LIMIT 10"
+                }
+              ]
+            }
+          },
+          {
+            "title": "Recent Incidents",
+            "visualization": {
+              "id": "viz.table"
+            },
+            "layout": {
+              "column": 1,
+              "row": 5,
+              "width": 12,
+              "height": 4
+            },
+            "rawConfiguration": {
+              "nrqlQueries": [
+                {
+                  "accountId": 0,
+                  "query": "SELECT * FROM Incident WHERE state IN ('triggered', 'acknowledged') AND policyName LIKE '%NR-PM-Exercise%' ORDER BY createdAt DESC LIMIT 10"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "permissions": "public_read_only",
+    "editable": true
+  }
+}

@@ -1,0 +1,199 @@
+# New Relic Infrastructure Agent Configuration
+# This file configures the Infrastructure agent for comprehensive monitoring
+
+# License key (set via environment variable)
+license_key: ${NEW_RELIC_LICENSE_KEY}
+
+# Display name for the host
+display_name: ${HOSTNAME:-nr-pm-ec2}
+
+# Logging configuration
+log_file: /var/log/newrelic-infra/newrelic-infra.log
+log_level: info
+log_format: text
+
+# Custom attributes for better organization
+custom_attributes:
+  environment: production
+  project: nr-pm-exercise
+  team: platform-engineering
+  region: us-east-1
+  instance_type: ${INSTANCE_TYPE}
+  availability_zone: ${AVAILABILITY_ZONE}
+
+# Integrations configuration
+integrations:
+  # PostgreSQL integration
+  - name: nri-postgresql
+    env:
+      PGDATABASE: ${PGDATABASE}
+      PGHOST: ${PGHOST}
+      PGPORT: ${PGPORT}
+      PGUSER: ${PGUSER}
+      PGPASSWORD: ${PGPASSWORD}
+      METRICS: true
+      INVENTORY: true
+      EVENTS: true
+      CUSTOM_ATTRIBUTES: |
+        {
+          "environment": "production",
+          "project": "nr-pm-exercise",
+          "database_type": "postgresql",
+          "aws_service": "rds"
+        }
+
+  # AWS CloudWatch integration
+  - name: nri-cloudwatch
+    env:
+      AWS_REGION: us-east-1
+      METRICS: true
+      INVENTORY: true
+      EVENTS: true
+      CUSTOM_ATTRIBUTES: |
+        {
+          "environment": "production",
+          "project": "nr-pm-exercise",
+          "aws_service": "cloudwatch"
+        }
+
+  # Docker integration
+  - name: nri-docker
+    env:
+      METRICS: true
+      INVENTORY: true
+      EVENTS: true
+      CUSTOM_ATTRIBUTES: |
+        {
+          "environment": "production",
+          "project": "nr-pm-exercise",
+          "container_runtime": "docker"
+        }
+
+  # Redis integration (if using Redis)
+  - name: nri-redis
+    env:
+      REDIS_URL: ${REDIS_URL}
+      METRICS: true
+      INVENTORY: true
+      EVENTS: true
+      CUSTOM_ATTRIBUTES: |
+        {
+          "environment": "production",
+          "project": "nr-pm-exercise",
+          "cache_type": "redis"
+        }
+
+# Process monitoring
+process_config:
+  enabled: true
+  match_attributes:
+    - name: "java"
+      cmdline: ".*java.*"
+    - name: "postgres"
+      cmdline: ".*postgres.*"
+    - name: "docker"
+      cmdline: ".*docker.*"
+
+# Network monitoring
+network_config:
+  enabled: true
+  interfaces:
+    - "eth0"
+    - "lo"
+
+# File system monitoring
+filesystem_config:
+  enabled: true
+  mount_points:
+    - "/"
+    - "/opt"
+    - "/var/log"
+
+# System metrics
+system_config:
+  enabled: true
+  cpu:
+    enabled: true
+  memory:
+    enabled: true
+  disk:
+    enabled: true
+  network:
+    enabled: true
+  load:
+    enabled: true
+
+# Log forwarding
+log_forwarding:
+  enabled: true
+  max_samples_stored: 10000
+  log_files:
+    - "/var/log/messages"
+    - "/var/log/secure"
+    - "/opt/nr-pm-exercise/logs/newrelic.log"
+    - "/opt/nr-pm-exercise/logs/application.log"
+
+# Inventory collection
+inventory:
+  enabled: true
+  collection_interval: 300
+
+# Events collection
+events:
+  enabled: true
+  collection_interval: 60
+
+# Metrics collection
+metrics:
+  enabled: true
+  collection_interval: 60
+
+# Custom metrics
+custom_metrics:
+  enabled: true
+  collection_interval: 60
+  metrics:
+    - name: "application.health"
+      type: "gauge"
+      value: 1
+      attributes:
+        service: "nr-pm-exercise"
+        status: "healthy"
+    
+    - name: "application.requests.total"
+      type: "counter"
+      value: 0
+      attributes:
+        service: "nr-pm-exercise"
+        endpoint: "all"
+    
+    - name: "application.response_time"
+      type: "histogram"
+      value: 0
+      attributes:
+        service: "nr-pm-exercise"
+        endpoint: "all"
+
+# Alerting configuration
+alerts:
+  enabled: true
+  rules:
+    - name: "High CPU Usage"
+      condition: "cpu.usage > 80"
+      duration: "5m"
+      severity: "warning"
+    
+    - name: "High Memory Usage"
+      condition: "memory.usage > 90"
+      duration: "5m"
+      severity: "critical"
+    
+    - name: "Disk Space Low"
+      condition: "disk.usage > 85"
+      duration: "5m"
+      severity: "warning"
+    
+    - name: "Application Down"
+      condition: "application.health == 0"
+      duration: "1m"
+      severity: "critical"

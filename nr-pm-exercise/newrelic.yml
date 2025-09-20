@@ -1,0 +1,114 @@
+# New Relic Agent Configuration
+# This file configures the New Relic Java agent for APM monitoring
+
+# Application name - will appear in New Relic UI
+app_name: ${NEW_RELIC_APP_NAME:NR-PM-Exercise}
+
+# New Relic license key - set via environment variable
+license_key: ${NEW_RELIC_LICENSE_KEY:}
+
+# Logging configuration
+log_level: info
+log_file_name: newrelic.log
+log_file_path: logs/
+log_daily: true
+log_limit_in_kbytes: 0
+log_count: 1
+audit_mode: false
+log_file_count: 1
+
+# Security settings
+high_security: false
+ssl: true
+
+# Proxy settings (if needed)
+proxy_host: 
+proxy_port: 0
+proxy_user: 
+proxy_password: 
+
+# Certificate settings
+ca_bundle_path: 
+ca_bundle_dir: 
+
+# Agent behavior
+ignore_server_configuration: false
+ignore_jvm_args: false
+
+# Distributed tracing
+distributed_tracing:
+  enabled: true
+
+# Transaction tracing
+transaction_tracer:
+  enabled: true
+  transaction_threshold: apdex_f
+  record_sql: obfuscated
+  explain_threshold: 500
+  top_n: 20
+
+# Error collection
+error_collector:
+  enabled: true
+  ignore_status_codes: 404
+  ignore_errors: 
+    - "java.io.FileNotFoundException"
+    - "java.net.SocketTimeoutException"
+
+# Browser monitoring
+browser_monitoring:
+  auto_instrument: true
+
+# Custom attributes
+custom_attributes:
+  environment: ${ENVIRONMENT:development}
+  region: ${AWS_REGION:us-east-1}
+  instance_id: ${EC2_INSTANCE_ID:local}
+
+# Labels for better organization
+labels:
+  environment: ${ENVIRONMENT:development}
+  team: "platform-engineering"
+  project: "nr-pm-exercise"
+
+# JVM metrics
+jvm:
+  metrics: true
+
+# Database monitoring
+datastore_tracer:
+  instance_reporting:
+    enabled: true
+  database_name_reporting:
+    enabled: true
+
+# External services monitoring
+external_tracer:
+  enabled: true
+
+# Thread profiling
+thread_profiler:
+  enabled: true
+
+# Memory profiling
+memory_profiler:
+  enabled: true
+
+# CPU profiling
+cpu_profiler:
+  enabled: true
+
+# Application logging
+application_logging:
+  enabled: true
+  forwarding:
+    enabled: true
+    max_samples_stored: 10000
+  metrics:
+    enabled: true
+  local_decorating:
+    enabled: true
+
+# Infrastructure monitoring
+infrastructure:
+  enabled: true

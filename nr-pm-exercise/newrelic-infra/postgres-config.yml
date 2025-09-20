@@ -1,0 +1,120 @@
+# New Relic Infrastructure Agent - PostgreSQL Integration Configuration
+# This file configures the PostgreSQL On-Host Integration (OHI)
+
+integrations:
+  - name: nri-postgresql
+    env:
+      # PostgreSQL connection details
+      PGDATABASE: nrpmexercise
+      PGHOST: ${RDS_ENDPOINT}
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: ${RDS_PASSWORD}
+      
+      # New Relic configuration
+      METRICS: true
+      INVENTORY: true
+      EVENTS: true
+      
+      # PostgreSQL specific settings
+      PGCONNECT_TIMEOUT: 10
+      PGCOMMAND_TIMEOUT: 30
+      
+      # Custom attributes for better organization
+      CUSTOM_ATTRIBUTES: |
+        {
+          "environment": "production",
+          "project": "nr-pm-exercise",
+          "database_type": "postgresql",
+          "aws_service": "rds"
+        }
+      
+      # Query configuration
+      QUERY_SAMPLE: true
+      QUERY_SAMPLE_RATE: 0.1
+      
+      # Performance insights
+      PERFORMANCE_INSIGHTS: true
+      
+      # Log configuration
+      LOG_LEVEL: info
+      
+      # Collection intervals
+      METRICS_COLLECTION_INTERVAL: 60
+      INVENTORY_COLLECTION_INTERVAL: 300
+      EVENTS_COLLECTION_INTERVAL: 60
+
+# Additional PostgreSQL monitoring configuration
+postgresql:
+  # Connection pool settings
+  max_connections: 100
+  connection_timeout: 10
+  
+  # Query monitoring
+  slow_query_threshold: 1000  # milliseconds
+  query_timeout: 30
+  
+  # Metrics to collect
+  metrics:
+    - "pg_stat_database"
+    - "pg_stat_user_tables"
+    - "pg_stat_user_indexes"
+    - "pg_stat_activity"
+    - "pg_stat_bgwriter"
+    - "pg_stat_archiver"
+    - "pg_stat_wal"
+    - "pg_stat_replication"
+    - "pg_stat_slru"
+    - "pg_stat_subscription"
+    - "pg_stat_wal_receiver"
+    - "pg_stat_progress_vacuum"
+    - "pg_stat_progress_cluster"
+    - "pg_stat_progress_create_index"
+    - "pg_stat_progress_analyze"
+    - "pg_stat_progress_basebackup"
+    - "pg_stat_progress_pg_restore"
+    - "pg_stat_progress_recovery"
+    - "pg_stat_progress_wal_receive"
+    - "pg_stat_progress_wal_replay"
+    - "pg_stat_progress_copy"
+    - "pg_stat_progress_analyze"
+    - "pg_stat_progress_vacuum"
+    - "pg_stat_progress_cluster"
+    - "pg_stat_progress_create_index"
+    - "pg_stat_progress_basebackup"
+    - "pg_stat_progress_pg_restore"
+    - "pg_stat_progress_recovery"
+    - "pg_stat_progress_wal_receive"
+    - "pg_stat_progress_wal_replay"
+    - "pg_stat_progress_copy"
+  
+  # Custom queries for business metrics
+  custom_queries:
+    - name: "user_count"
+      query: "SELECT COUNT(*) as user_count FROM users"
+      metric_name: "postgresql.custom.user_count"
+      value_column: "user_count"
+    
+    - name: "recent_users"
+      query: "SELECT COUNT(*) as recent_users FROM users WHERE created_at >= NOW() - INTERVAL '1 day'"
+      metric_name: "postgresql.custom.recent_users"
+      value_column: "recent_users"
+    
+    - name: "database_size"
+      query: "SELECT pg_database_size(current_database()) as db_size_bytes"
+      metric_name: "postgresql.custom.database_size_bytes"
+      value_column: "db_size_bytes"
+    
+    - name: "table_sizes"
+      query: |
+        SELECT 
+          schemaname,
+          tablename,
+          pg_size_pretty(pg_total_relation_size(schemaname||'.'||tablename)) as size_pretty,
+          pg_total_relation_size(schemaname||'.'||tablename) as size_bytes
+        FROM pg_tables 
+        WHERE schemaname = 'public'
+        ORDER BY size_bytes DESC
+      metric_name: "postgresql.custom.table_size"
+      value_column: "size_bytes"
+      label_columns: ["schemaname", "tablename"]
